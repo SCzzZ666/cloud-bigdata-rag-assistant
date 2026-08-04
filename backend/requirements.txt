@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+alembic
+python-multipart
+python-dotenv
+httpx
+requests
+pypdf
+python-docx
+numpy
+faiss-cpu
+sentence-transformers
