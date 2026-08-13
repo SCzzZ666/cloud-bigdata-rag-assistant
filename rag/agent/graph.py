@@ -1,13 +1,6 @@
-"""LangGraph state graph for the EduRAG agent (Sprint 3).
+"""LangGraph state graph for the EduRAG agent (Sprint 4).
 
-Flow mirrors the plan:
-
-    Router -> Planner -> ToolSelector -> Retriever
-    -> RetrievalGrader --(rewrite)--> QueryRewriter -> Retriever
-    -> AnswerGenerator -> CitationVerifier -> AnswerGrader -> Fallback
-
-Loop budget comes from AgentState (max_tool_calls / max_retrieval_retries);
-exceeding it routes to the fallback node which refuses with an explanation.
+The graph now consumes the registry-backed ToolSelector and memory-aware state.
 """
 
 from __future__ import annotations

@@ -30,6 +30,8 @@ class AgentState(TypedDict, total=False):
     retry_count: int
 
     # tools
+    selected_tools: list[str]
+    tool_registry: Any
     tool_calls: list[dict[str, Any]]
     tool_results: list[dict[str, Any]]
 
@@ -72,6 +74,8 @@ def initial_state(
         "retrieval_grade": "skip",
         "rewritten_query": None,
         "retry_count": 0,
+        "selected_tools": [],
+        "tool_registry": None,
         "tool_calls": [],
         "tool_results": [],
         "answer": "",

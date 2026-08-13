@@ -1,15 +1,14 @@
-"""Agent service: wraps the Sprint 3 LangGraph agent for the backend API."""
-
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any, Callable, Optional
 
 from app.core.settings import settings
+from app.memory import build_long_term_context, build_short_term_context, ensure_session, save_message, update_session_summary
 from app.services.log_service import create_qa_log
+from app.tools import ToolRegistry, get_registry
 from rag.agent.graph import run_agent
 from rag.agent.state import AgentState, initial_state
-from rag.embedding import EmbeddingProvider, get_embedding_provider
+from rag.embedding import EmbeddingProvider
 from rag.hybrid_store import load_or_build_bm25
 from rag.retriever import Retriever
 
@@ -17,8 +16,8 @@ from rag.retriever import Retriever
 class _HybridRetriever:
     """Reusable hybrid retriever that lazily loads FAISS + BM25 once."""
 
-    def __init__(self, index_dir: str | Path, model_path: str, mode: str) -> None:
-        self.index_dir = Path(index_dir)
+    def __init__(self, index_dir: str, model_path: str, mode: str) -> None:
+        self.index_dir = index_dir
         self.provider = EmbeddingProvider(model_name=model_path, mode=mode)
         self._retriever: Optional[Retriever] = None
 
@@ -35,6 +34,7 @@ class _HybridRetriever:
 
 
 _shared_retriever: Optional[_HybridRetriever] = None
+_shared_registry: Optional[ToolRegistry] = None
 
 
 def get_hybrid_retriever() -> _HybridRetriever:
@@ -48,13 +48,28 @@ def get_hybrid_retriever() -> _HybridRetriever:
     return _shared_retriever
 
 
-def _build_closure() -> Callable[[str, int], list[dict[str, Any]]]:
+def get_tool_registry() -> ToolRegistry:
+    global _shared_registry
+    if _shared_registry is None:
+        _shared_registry = get_registry()
+    return _shared_registry
+
+
+def _build_hybrid_fn() -> Callable[[str, int], list[dict[str, Any]]]:
     shared = get_hybrid_retriever()
 
     def hybrid_fn(question: str, top_k: int = 5) -> list[dict[str, Any]]:
         return shared.retrieve(question, top_k=top_k)
 
     return hybrid_fn
+
+
+def _build_memory_context(question: str, session_id: str, user_id: Optional[str]) -> dict[str, Any]:
+    return {
+        "messages": build_short_term_context(session_id),
+        "memory_context": build_long_term_context(user_id, question),
+        "session_summary": None,
+    }
 
 
 def run_agent_query(
@@ -68,6 +83,18 @@ def run_agent_query(
 ) -> dict[str, Any]:
     """Run the LangGraph agent for one question and return the answer envelope."""
 
+    ensure_session(session_id, user_id)
+    memory = _build_memory_context(question, session_id, user_id)
+    combined_messages = list(messages or []) + list(memory["messages"])
+    if memory["memory_context"]:
+        combined_messages.append(
+            {
+                "role": "system",
+                "content": "相关长期记忆："
+                + "；".join(item.get("content", "") for item in memory["memory_context"]),
+            }
+        )
+
     if force_refresh or (model or "").lower() == "mock":
         shared = get_hybrid_retriever()
         shared._retriever = None  # allow a fresh load in tests
@@ -76,12 +103,12 @@ def run_agent_query(
         question=question,
         session_id=session_id,
         user_id=user_id,
-        messages=messages,
+        messages=combined_messages,
         model=model,
         max_tool_calls=settings.agent_max_tool_calls,
         max_retrieval_retries=settings.agent_max_retrieval_retries,
     )
-    result = run_agent(_build_closure(), state)
+    result = run_agent(_build_hybrid_fn(), state)
 
     sources = list(result.get("sources") or [])
     answer = str(result.get("answer") or "")
@@ -95,6 +122,10 @@ def run_agent_query(
     except Exception:  # pragma: no cover - logging must never break the answer
         pass
 
+    save_message(session_id, "user", question)
+    save_message(session_id, "assistant", answer)
+    update_session_summary(session_id, answer)
+
     return {
         "answer": answer,
         "sources": sources,
@@ -104,4 +135,6 @@ def run_agent_query(
         "retry_count": int(result.get("retry_count") or 0),
         "tool_calls": result.get("tool_calls") or [],
         "error": result.get("error"),
+        "memory_context": memory["memory_context"],
+        "session_summary": memory["session_summary"],
     }

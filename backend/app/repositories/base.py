@@ -12,8 +12,8 @@ from app.database import SessionLocal
 ModelT = TypeVar("ModelT")
 
 
-def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+def utc_now_iso() -> datetime:
+    return datetime.now(timezone.utc).replace(microsecond=0)
 
 
 def new_id(prefix: str) -> str:

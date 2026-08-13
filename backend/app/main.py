@@ -14,6 +14,7 @@ from app.api.routes import (
     documents_router,
     health_router,
     logs_router,
+    memory_router,
     sessions_router,
     stats_router,
     users_router,
@@ -53,3 +54,4 @@ app.include_router(logs_router)
 app.include_router(stats_router)
 app.include_router(users_router)
 app.include_router(sessions_router)
+app.include_router(memory_router)

@@ -1,7 +1,16 @@
-from app.api.schemas.logs import QaLog
-from app.api.schemas.qa import ChatAnswer, ChatQuery, ChatSource, RetrievedChunk, RetrievedSource
 from app.api.schemas.common import ApiResponse
 from app.api.schemas.documents import Chunk, Document
+from app.api.schemas.logs import QaLog
+from app.api.schemas.memory import (
+    MemoryItemCreateRequest,
+    MemoryItemOut,
+    MemoryItemUpdateRequest,
+    MemoryListOut,
+    MemoryProfileOut,
+    MemoryProfileUpdateRequest,
+    SessionSummaryOut,
+)
+from app.api.schemas.qa import ChatAnswer, ChatQuery, ChatSource, RetrievedChunk, RetrievedSource
 from app.api.schemas.stats import Stats
 from app.api.schemas.users import (
     SessionCreateRequest,
@@ -21,12 +30,19 @@ __all__ = [
     "ChatSource",
     "Chunk",
     "Document",
+    "MemoryItemCreateRequest",
+    "MemoryItemOut",
+    "MemoryItemUpdateRequest",
+    "MemoryListOut",
+    "MemoryProfileOut",
+    "MemoryProfileUpdateRequest",
     "QaLog",
     "RetrievedChunk",
     "RetrievedSource",
     "SessionCreateRequest",
     "SessionListOut",
     "SessionOut",
+    "SessionSummaryOut",
     "SessionUpdateRequest",
     "Stats",
     "UserCreateRequest",

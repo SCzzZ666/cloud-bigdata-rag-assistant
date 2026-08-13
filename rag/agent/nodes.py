@@ -1,9 +1,4 @@
-"""LangGraph node implementations for the EduRAG agent (Sprint 3).
-
-Every node is a plain `(state: AgentState) -> dict` function so it can be wired
-into a LangGraph StateGraph, invoked directly in tests, or wrapped later by the
-Function-Calling registry (Sprint 4).
-"""
+"""Sprint 4 Agent nodes: add registry-backed tool selection and memory context."""
 
 from __future__ import annotations
 
@@ -12,7 +7,49 @@ from typing import Any, Callable
 from rag.agent.grader import answer_grade, grade_retrieval, verify_citations
 from rag.agent.router import build_plan, detect_intent, should_use_retrieval_tool
 from rag.agent.state import AgentState
-from rag.qa_chain import build_prompt, build_sources, refusal_answer
+from rag.qa_chain import refusal_answer
+
+
+def _select_tools(question: str, intent: str, registry) -> list[str]:
+    """Choose tools dynamically based on the question intent and keywords."""
+    available = set(registry.list_names()) if registry is not None and hasattr(registry, "list_names") else set()
+    selected: list[str] = []
+
+    def _pick(name: str) -> None:
+        if name in available and name not in selected:
+            selected.append(name)
+
+    question_lc = (question or "").lower()
+    if any(token in question_lc for token in ["记忆", "历史", "笔记", "偏好", "learning history"]):
+        _pick("get_learning_history")
+        _pick("save_learning_note")
+    if any(token in question_lc for token in ["统计", "概览", "数量", "多少", "stats"]):
+        _pick("get_knowledge_base_stats")
+    if any(token in question_lc for token in ["文档列表", "有哪些文档", "document list"]):
+        _pick("get_document_list")
+    if any(token in question_lc for token in ["原文", "片段", "内容", "chunk"]):
+        _pick("get_chunk_content")
+
+    if intent == "comparison":
+        _pick("compare_course_concepts")
+        _pick("search_course_knowledge")
+    elif intent == "summary":
+        _pick("summarize_document")
+        _pick("search_course_knowledge")
+    elif intent == "plan":
+        _pick("get_learning_history")
+        _pick("search_course_knowledge")
+    elif should_use_retrieval_tool(intent):
+        _pick("search_course_knowledge")
+
+    if not selected and available:
+        # Fallback to the smallest helpful tool set.
+        for candidate in ("search_course_knowledge", "get_knowledge_base_stats", "get_document_list"):
+            _pick(candidate)
+            if selected:
+                break
+    return selected
+
 
 
 def _record_tool_call(state: AgentState, name: str, arguments: dict[str, Any], summary: str) -> AgentState:
@@ -40,9 +77,12 @@ def planner_node(state: AgentState) -> dict[str, Any]:
 
 def tool_selector_node(state: AgentState) -> dict[str, Any]:
     intent = state.get("intent", "knowledge_qa")
-    if should_use_retrieval_tool(intent):
-        return _record_tool_call(state, "search_course_knowledge", {"query": state.get("question", "")}, "决定调用课程知识检索工具")
-    return _record_tool_call(state, "no_tool", {}, "当前意图无需工具")
+    registry = state.get("tool_registry")
+    selected = _select_tools(state.get("question", ""), intent, registry)
+    return {
+        "selected_tools": selected,
+        **_record_tool_call(state, "tool_selector", {"intent": intent, "selected": selected}, f"选择 {len(selected)} 个工具"),
+    }
 
 
 def retriever_node(hybrid_fn: Callable[[str, int], list[dict[str, Any]]]) -> Callable[[AgentState], dict[str, Any]]:
@@ -69,9 +109,7 @@ def retriever_node(hybrid_fn: Callable[[str, int], list[dict[str, Any]]]) -> Cal
 
 
 def _rewrite_query(question: str, retry_count: int) -> str:
-    if retry_count <= 0:
-        return question
-    return question
+    return question if retry_count <= 0 else question
 
 
 def retrieval_grader_node(state: AgentState) -> dict[str, Any]:
@@ -121,7 +159,7 @@ def answer_node(state: AgentState) -> dict[str, Any]:
             retrieved_chunks=results,
             model=state.get("model", "deepseek"),
         )
-    except Exception as exc:  # LLM provider unavailable or transient failure
+    except Exception as exc:
         payload = refusal_answer(question, model=state.get("model", "deepseek"))
         payload["error"] = f"answer_llm_failed: {exc.__class__.__name__}"
 

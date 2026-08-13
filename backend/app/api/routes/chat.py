@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter
 from pydantic import Field
 
-from app.api.schemas import ApiResponse, ChatQuery
+from app.api.schemas import ApiResponse, ChatQuery, MemoryItemCreateRequest, MemoryItemUpdateRequest, MemoryProfileUpdateRequest
 from app.services.agent_service import run_agent_query
 from app.services.qa_service import VectorIndexNotReadyError, answer_query
 from app.utils.responses import failure_response, success_response
