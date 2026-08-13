@@ -342,6 +342,155 @@ class ApiSmokeTest(unittest.TestCase):
         self.assertEqual(after_stats["question_count"], 1)
         self.assertIsNotNone(after_stats["latest_question_time"])
 
+
+# ---------------------------------------------------------------------------
+# Sprint 3: LangGraph agent
+# ---------------------------------------------------------------------------
+
+
+def _agent_corpus():
+    return [
+        {
+            "chunk_id": "chunk_doc_agent_0001",
+            "document_id": "doc_agent",
+            "filename": "rag_agent.txt",
+            "page": 1,
+            "chunk_index": 1,
+            "content": "云计算的五大特征包括按需自助服务、广泛网络访问、资源池化、快速弹性伸缩和可计量服务。",
+            "metadata": {"source": "rag_agent.txt"},
+        },
+        {
+            "chunk_id": "chunk_doc_agent_0002",
+            "document_id": "doc_agent",
+            "filename": "rag_agent.txt",
+            "page": 2,
+            "chunk_index": 2,
+            "content": "MapReduce 把任务分为 Map 与 Reduce 两个阶段，用于大规模离线数据处理。",
+            "metadata": {"source": "rag_agent.txt"},
+        },
+        {
+            "chunk_id": "chunk_doc_agent_0003",
+            "document_id": "doc_agent",
+            "filename": "rag_agent.txt",
+            "page": 3,
+            "chunk_index": 3,
+            "content": "对象存储适合保存海量非结构化数据，例如图片、日志与课程资料。",
+            "metadata": {"source": "rag_agent.txt"},
+        },
+    ]
+
+
+class FixedHybridRetriever:
+    """Deterministic retriever for agent tests (no faiss/BM25 needed)."""
+
+    def __init__(self, chunks, empty_queries=()):
+        self.chunks = chunks
+        self.empty_queries = set(empty_queries)
+        self.call_count = 0
+
+    def __call__(self, question, top_k=5):
+        self.call_count += 1
+        if question in self.empty_queries:
+            return []
+        return [
+            {
+                "chunk_id": chunk["chunk_id"],
+                "document_id": chunk["document_id"],
+                "content": chunk["content"],
+                "score": round(1.0 - index * 0.01, 6),
+                "source": {
+                    "filename": chunk["filename"],
+                    "page": chunk["page"],
+                    "chunk_index": chunk["chunk_index"],
+                },
+            }
+            for index, chunk in enumerate(self.chunks[:top_k])
+        ]
+
+
+class AgentGraphTest(unittest.TestCase):
+    """Sprint 3 acceptance: simple / complex / retry / refusal paths."""
+
+    def setUp(self):
+        from rag.agent.graph import build_agent_graph
+
+        self.build_graph = build_agent_graph
+        Base.metadata.drop_all(bind=engine)
+        BaseModel.metadata.drop_all(bind=engine)
+        init_db()
+        shutil.rmtree(settings.vector_store_dir, ignore_errors=True)
+        shutil.rmtree(settings.upload_dir, ignore_errors=True)
+        shutil.rmtree(settings.processed_dir, ignore_errors=True)
+
+    def _run(self, hybrid, question):
+        from rag.agent.graph import run_agent
+        from rag.agent.state import initial_state
+
+        state = initial_state(question, session_id="ses_t", model="deepseek")
+        return run_agent(hybrid, state)
+
+    def test_simple_question_completes_with_one_retrieval(self):
+        hybrid = FixedHybridRetriever(_agent_corpus())
+        result = self._run(hybrid, "云计算的五个基本特征是什么？")
+        self.assertEqual(result["intent"], "knowledge_qa")
+        self.assertGreater(result["confidence"], 0)
+        self.assertGreater(len(result["sources"]), 0)
+        self.assertEqual(result["retrieval_grade"], "relevant")
+        self.assertEqual(result["retry_count"], 0)
+        # agent makes exactly 1 retrieval + 1 tool-select call
+        self.assertEqual(hybrid.call_count, 1)
+        self.assertGreaterEqual(len(result["tool_calls"]), 2)
+
+    def test_complex_summary_question_produces_plan(self):
+        hybrid = FixedHybridRetriever(_agent_corpus())
+        result = self._run(hybrid, "请总结云计算的五大特征，并对比对象存储与关系数据库")
+        self.assertEqual(result["intent"], "comparison")
+        self.assertGreater(len(result["task_plan"]), 1)
+        # multi-step plan still completes with a sourced answer
+        self.assertGreater(len(result["sources"]), 0)
+
+    def test_low_quality_recall_retries_then_refuses(self):
+        # a retriever that always returns irrelevant content for this query
+        hybrid = FixedHybridRetriever(
+            [
+                {
+                    "chunk_id": "chunk_doc_irrelevant_0001",
+                    "document_id": "doc_irrelevant",
+                    "filename": "unrelated.txt",
+                    "page": 1,
+                    "chunk_index": 1,
+                    "content": "今天天气很好，适合去公园散步。",
+                    "metadata": {"source": "unrelated.txt"},
+                }
+            ]
+        )
+        result = self._run(hybrid, "MapReduce 的原理是什么？")
+        self.assertEqual(result["retry_count"], 2)
+        self.assertIn(result["retrieval_grade"], {"exhausted", "irrelevant"})
+        self.assertEqual(result["sources"], [])
+        self.assertIn("无法", result["answer"])
+
+    def test_empty_recall_returns_refusal_without_retry_loop(self):
+        hybrid = FixedHybridRetriever(_agent_corpus(), empty_queries={"完全不存在的主题"})
+        result = self._run(hybrid, "完全不存在的主题")
+        self.assertEqual(result["retrieval_grade"], "empty")
+        self.assertEqual(result["retry_count"], 0)
+        self.assertIn("无法", result["answer"])
+
+    def test_off_topic_question_refuses_without_retrieval(self):
+        hybrid = FixedHybridRetriever(_agent_corpus())
+        result = self._run(hybrid, "！")
+        self.assertEqual(result["intent"], "off_topic")
+        self.assertEqual(hybrid.call_count, 0)
+        self.assertEqual(result["sources"], [])
+        self.assertIn("无法", result["answer"])
+
+    def test_agent_graph_renders_mermaid(self):
+        from rag.agent.graph import draw_agent_graph
+
+        mermaid = draw_agent_graph(lambda q, k=5: [])
+        self.assertIn("graph TD", mermaid)
+
     def test_delete_existing_document_cleans_database_files_stats_and_index(self):
         with TestClient(app) as client:
             upload = client.post(

@@ -25,12 +25,30 @@ _ALLOWED_SYMBOL_PATTERN = re.compile(
 _WORD_PATTERN = re.compile(r"[A-Za-z0-9_]+", re.UNICODE)
 _CJK_COMPACT = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]+")
 
+# Function words that carry no topical signal. Excluding them makes lexical
+# overlap / BM25 meaningful (e.g. weather question vs cloud course content).
+_STOPWORDS = frozenset(
+    {
+        "的", "了", "是", "在", "和", "与", "及", "或", "对", "为", "于", "之",
+        "并", "而", "以", "也", "都", "很", "请", "吗", "呢", "吧", "啊", "呀",
+        "什么", "怎么", "怎样", "如何", "哪个", "哪些", "这个", "那个", "一个",
+        "中", "上", "下", "里", "把", "被", "让", "给", "向", "从", "到", "由",
+        "我们", "你们", "他们", "它们", "这", "那", "其", "它", "他", "她", "我",
+        "有", "没有", "不", "没", "能", "会", "要", "可以", "需要", "包括", "等",
+    }
+)
+
+
+def _filter_stopwords(tokens: list[str]) -> list[str]:
+    return [token for token in tokens if token not in _STOPWORDS and token.strip()]
+
 
 def tokenize_for_bm25(text: str, *, max_tokens: int = 2048) -> list[str]:
     """Chinese-aware tokenizer used by chunk stats and BM25 hybrid retrieval.
 
     English words / numbers are split on word boundaries; Chinese text is
     segmented with jieba (fallback: character bigrams when jieba is missing).
+    Stop words are removed so overlap/relevance is computed on topical tokens.
     """
 
     text = str(text or "")
@@ -57,6 +75,7 @@ def tokenize_for_bm25(text: str, *, max_tokens: int = 2048) -> list[str]:
     else:
         tokens.extend(list(compact))
         tokens.extend(compact[i : i + 2] for i in range(max(len(compact) - 1, 0)))
+    tokens = _filter_stopwords(tokens)
     return tokens[:max_tokens]
 
 

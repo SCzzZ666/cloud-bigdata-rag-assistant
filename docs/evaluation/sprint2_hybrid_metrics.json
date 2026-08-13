@@ -5,8 +5,8 @@
   "metrics": {
     "count": 100,
     "k": 5,
-    "recall_at_k": 0.99,
-    "mrr": 0.6575
+    "recall_at_k": 0.98,
+    "mrr": 0.6645
   },
   "citation_rate": 1.0,
   "citation_examples": [

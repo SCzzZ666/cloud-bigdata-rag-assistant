@@ -15,4 +15,5 @@ faiss-cpu
 sentence-transformers
 psycopg2-binary
 redis
-jieba
+langgraph
+langchain-core

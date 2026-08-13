@@ -1,0 +1,107 @@
+"""Agent service: wraps the Sprint 3 LangGraph agent for the backend API."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+from app.core.settings import settings
+from app.services.log_service import create_qa_log
+from rag.agent.graph import run_agent
+from rag.agent.state import AgentState, initial_state
+from rag.embedding import EmbeddingProvider, get_embedding_provider
+from rag.hybrid_store import load_or_build_bm25
+from rag.retriever import Retriever
+
+
+class _HybridRetriever:
+    """Reusable hybrid retriever that lazily loads FAISS + BM25 once."""
+
+    def __init__(self, index_dir: str | Path, model_path: str, mode: str) -> None:
+        self.index_dir = Path(index_dir)
+        self.provider = EmbeddingProvider(model_name=model_path, mode=mode)
+        self._retriever: Optional[Retriever] = None
+
+    def _ensure(self) -> Retriever:
+        if self._retriever is None:
+            retriever = Retriever(index_dir=self.index_dir, embedding_provider=self.provider)
+            retriever.load()
+            retriever.set_bm25(load_or_build_bm25(self.index_dir))
+            self._retriever = retriever
+        return self._retriever
+
+    def retrieve(self, question: str, top_k: int = 5) -> list[dict[str, Any]]:
+        return self._ensure().retrieve(question, top_k=top_k)
+
+
+_shared_retriever: Optional[_HybridRetriever] = None
+
+
+def get_hybrid_retriever() -> _HybridRetriever:
+    global _shared_retriever
+    if _shared_retriever is None:
+        _shared_retriever = _HybridRetriever(
+            index_dir=settings.vector_store_dir,
+            model_path=settings.rag_embedding_model_path,
+            mode=settings.rag_embedding_mode,
+        )
+    return _shared_retriever
+
+
+def _build_closure() -> Callable[[str, int], list[dict[str, Any]]]:
+    shared = get_hybrid_retriever()
+
+    def hybrid_fn(question: str, top_k: int = 5) -> list[dict[str, Any]]:
+        return shared.retrieve(question, top_k=top_k)
+
+    return hybrid_fn
+
+
+def run_agent_query(
+    question: str,
+    *,
+    session_id: str = "",
+    user_id: Optional[str] = None,
+    messages: Optional[list[dict[str, str]]] = None,
+    model: str = "deepseek",
+    force_refresh: bool = False,
+) -> dict[str, Any]:
+    """Run the LangGraph agent for one question and return the answer envelope."""
+
+    if force_refresh or (model or "").lower() == "mock":
+        shared = get_hybrid_retriever()
+        shared._retriever = None  # allow a fresh load in tests
+
+    state: AgentState = initial_state(
+        question=question,
+        session_id=session_id,
+        user_id=user_id,
+        messages=messages,
+        model=model,
+        max_tool_calls=settings.agent_max_tool_calls,
+        max_retrieval_retries=settings.agent_max_retrieval_retries,
+    )
+    result = run_agent(_build_closure(), state)
+
+    sources = list(result.get("sources") or [])
+    answer = str(result.get("answer") or "")
+    try:
+        create_qa_log(
+            question=question,
+            answer=answer,
+            source_count=len(sources),
+            model=str(result.get("model") or model),
+        )
+    except Exception:  # pragma: no cover - logging must never break the answer
+        pass
+
+    return {
+        "answer": answer,
+        "sources": sources,
+        "model": result.get("model") or model,
+        "intent": result.get("intent") or "knowledge_qa",
+        "confidence": float(result.get("confidence") or 0),
+        "retry_count": int(result.get("retry_count") or 0),
+        "tool_calls": result.get("tool_calls") or [],
+        "error": result.get("error"),
+    }
