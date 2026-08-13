@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -36,7 +36,8 @@ class Settings(BaseSettings):
     # Redis (async tasks / short-term state / locks). Optional until Sprint 5.
     redis_url: str = "redis://127.0.0.1:6379/0"
 
-    # Runtime paths
+    # Runtime paths (defaults are absolute; env-provided relative values are
+    # resolved against the repository root by the after validator below).
     upload_dir: str = str(DEFAULT_UPLOAD_DIR)
     processed_dir: str = str(DEFAULT_PROCESSED_DIR)
     vector_store_dir: str = str(DEFAULT_VECTOR_STORE_DIR)
@@ -65,6 +66,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    @model_validator(mode="after")
+    def _resolve_runtime_paths(self) -> "Settings":
+        self.upload_dir = resolve_project_path(self.upload_dir)
+        self.processed_dir = resolve_project_path(self.processed_dir)
+        self.vector_store_dir = resolve_project_path(self.vector_store_dir)
+        self.rag_embedding_model_path = resolve_project_path(self.rag_embedding_model_path)
+        return self
+
     @field_validator("llm_provider", mode="before")
     @classmethod
     def _normalize_llm_provider(cls, value):
@@ -79,13 +88,6 @@ class Settings(BaseSettings):
     @classmethod
     def _normalize_embedding_download(cls, value):
         return str(value or "0").strip()
-
-    @field_validator("upload_dir", "processed_dir", "vector_store_dir", "rag_embedding_model_path", mode="before")
-    @classmethod
-    def _resolve_relative_paths(cls, value):
-        if value is None:
-            return value
-        return resolve_project_path(str(value))
 
 
 settings = Settings()

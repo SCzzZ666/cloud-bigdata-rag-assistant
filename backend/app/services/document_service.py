@@ -13,6 +13,7 @@ from app.database import SessionLocal
 from app.models import ChunkModel, DocumentModel
 from rag.document_loader import DocumentProcessingError, load_document
 from rag.embedding import EmbeddingProvider
+from rag.hybrid_store import BM25Index, clear_bm25, save_bm25
 from rag.text_splitter import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE, split_text, validate_chunks
 from rag.vector_store import FaissVectorStore
 
@@ -84,6 +85,17 @@ def _clear_vector_store_files() -> None:
     vector_dir = Path(settings.vector_store_dir)
     for filename in ("index.faiss", "metadata.json"):
         (vector_dir / filename).unlink(missing_ok=True)
+    clear_bm25(vector_dir)
+
+
+def _rebuild_bm25_from_chunks(chunk_dicts: list[dict[str, Any]]) -> None:
+    """(Re)build the lexical BM25 index alongside the FAISS store."""
+    clear_bm25(settings.vector_store_dir)
+    if not chunk_dicts:
+        return
+    index = BM25Index()
+    index.build(chunk_dicts)
+    save_bm25(index, settings.vector_store_dir)
 
 
 def _find_raw_file(document: DocumentModel) -> Path:
@@ -119,6 +131,7 @@ def rebuild_vector_store_from_database() -> int:
     store = FaissVectorStore(embedding_provider=provider)
     store.build_index(chunk_dicts)
     store.save(settings.vector_store_dir)
+    _rebuild_bm25_from_chunks(chunk_dicts)
     return len(chunk_dicts)
 
 
@@ -202,6 +215,7 @@ def rebuild_document(document_id: str) -> Optional[dict]:
         store = FaissVectorStore(embedding_provider=provider)
         store.build_index(all_chunks)
         store.save(settings.vector_store_dir)
+        _rebuild_bm25_from_chunks(all_chunks)
 
         with SessionLocal() as db:
             document = db.get(DocumentModel, document_id)

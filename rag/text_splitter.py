@@ -22,6 +22,43 @@ _ALLOWED_SYMBOL_PATTERN = re.compile(
     r"，。！？；：、（）()《》<>【】\[\]{}“”‘’'\".,!?;:\-—_+/\\|@#%&*=~`$^·…]"
 )
 
+_WORD_PATTERN = re.compile(r"[A-Za-z0-9_]+", re.UNICODE)
+_CJK_COMPACT = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]+")
+
+
+def tokenize_for_bm25(text: str, *, max_tokens: int = 2048) -> list[str]:
+    """Chinese-aware tokenizer used by chunk stats and BM25 hybrid retrieval.
+
+    English words / numbers are split on word boundaries; Chinese text is
+    segmented with jieba (fallback: character bigrams when jieba is missing).
+    """
+
+    text = str(text or "")
+    text = "".join(text.lower().split())
+
+    words = _WORD_PATTERN.findall(text)
+    compact = _CJK_COMPACT.findall(text)
+    compact = "".join(compact)
+
+    if compact:
+        try:
+            import jieba
+
+            jieba.setLogLevel(60)  # silence default log output
+            segmented = [word for word in jieba.cut(compact) if word.strip()]
+        except Exception:  # pragma: no cover - jieba is an optional dependency
+            segmented = []
+    else:
+        segmented = []
+
+    tokens = list(words)
+    if segmented:
+        tokens.extend(segmented)
+    else:
+        tokens.extend(list(compact))
+        tokens.extend(compact[i : i + 2] for i in range(max(len(compact) - 1, 0)))
+    return tokens[:max_tokens]
+
 
 def clean_text(text: str) -> str:
     """Clean text without destroying paragraph boundaries or course terms."""
@@ -133,6 +170,7 @@ def split_text(
             if not content:
                 continue
             chunk_index = len(chunks) + 1
+            tokens = tokenize_for_bm25(content)
             chunks.append(
                 {
                     "chunk_id": f"chunk_{document_id}_{chunk_index:04d}",
@@ -144,6 +182,8 @@ def split_text(
                     "metadata": {
                         "source": filename,
                         "section": section,
+                        "char_count": len(content),
+                        "token_count": len(tokens),
                     },
                 }
             )

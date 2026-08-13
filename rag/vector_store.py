@@ -71,7 +71,13 @@ class FaissVectorStore:
 
         index_path = target_dir / DEFAULT_INDEX_FILE
         metadata_path = target_dir / DEFAULT_METADATA_FILE
-        faiss.write_index(self.index, str(index_path))
+        try:
+            faiss.write_index(self.index, str(index_path))
+        except RuntimeError:
+            # Windows + non-ASCII path: faiss's C FileIOWriter cannot open the
+            # file, so fall back to writing the same index.faiss bytes through
+            # Python (serialization round-trip is byte-identical for IO.purge).
+            index_path.write_bytes(faiss.serialize_index(self.index))
         metadata_path.write_text(
             json.dumps(self._metadata_payload(), ensure_ascii=False, indent=2),
             encoding="utf-8",
@@ -88,7 +94,12 @@ class FaissVectorStore:
             raise FileNotFoundError(f"FAISS metadata file not found: {metadata_path}")
 
         payload = json.loads(metadata_path.read_text(encoding="utf-8"))
-        self.index = faiss.read_index(str(index_path))
+        try:
+            self.index = faiss.read_index(str(index_path))
+        except RuntimeError:
+            # Symmetric fallback for faiss read on non-ASCII Windows paths.
+            # deserialize_index expects a numpy array in this faiss version.
+            self.index = faiss.deserialize_index(np.frombuffer(index_path.read_bytes(), dtype=np.uint8))
         self.records = list(payload.get("records") or [])
         return self.get_info(index_dir=index_dir)
 

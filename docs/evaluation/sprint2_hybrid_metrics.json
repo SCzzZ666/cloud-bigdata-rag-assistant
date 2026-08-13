@@ -1,0 +1,59 @@
+{
+  "engine": "hybrid_bm25+faiss+rrf",
+  "embedding_mode": "mock",
+  "base_questions": 100,
+  "metrics": {
+    "count": 100,
+    "k": 5,
+    "recall_at_k": 0.99,
+    "mrr": 0.6575
+  },
+  "citation_rate": 1.0,
+  "citation_examples": [
+    {
+      "question_id": "q001",
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0001",
+      "source": {
+        "filename": "cloud_course_notes.txt",
+        "page": null,
+        "chunk_index": 1
+      }
+    },
+    {
+      "question_id": "q002",
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0003",
+      "source": {
+        "filename": "cloud_course_notes.txt",
+        "page": null,
+        "chunk_index": 3
+      }
+    },
+    {
+      "question_id": "q003",
+      "chunk_id": "chunk_doc_cloud_course_handbook_76160c6b93_0002",
+      "source": {
+        "filename": "cloud_course_handbook.docx",
+        "page": null,
+        "chunk_index": 2
+      }
+    },
+    {
+      "question_id": "q004",
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0004",
+      "source": {
+        "filename": "cloud_course_notes.txt",
+        "page": null,
+        "chunk_index": 4
+      }
+    },
+    {
+      "question_id": "q005",
+      "chunk_id": "chunk_doc_cloud_course_handbook_76160c6b93_0003",
+      "source": {
+        "filename": "cloud_course_handbook.docx",
+        "page": null,
+        "chunk_index": 3
+      }
+    }
+  ]
+}

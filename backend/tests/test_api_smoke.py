@@ -48,8 +48,10 @@ from app.repositories import (
 from app.repositories.document_repository import DocumentRepository
 import rag.embedding as embedding_module
 from rag.embedding import EmbeddingProvider
+from rag.hybrid_store import load_or_build_bm25
 from rag.qa_chain import generate_chat_answer
 from rag.retriever import Retriever
+from rag.vector_store import FaissVectorStore
 
 MIGRATED_DB = _tmproot / "migrated.db"
 
@@ -715,6 +717,146 @@ class AlembicMigrationTest(unittest.TestCase):
             table_name = model.__tablename__
             orm_columns = {column.key for column in model.__table__.columns}
             self.assertEqual(migrated[table_name], orm_columns, msg=f"columns differ for {table_name}")
+
+
+class HybridRetrievalEvalTest(unittest.TestCase):
+    """Sprint 2: BM25 + FAISS hybrid retrieval, RRF, rerank, citation check."""
+
+    def _build_corpus(self):
+        """Deterministic mini corpus for hybrid retrieval assertions."""
+        return [
+            {
+                "chunk_id": "chunk_doc_a_0001",
+                "document_id": "doc_a",
+                "filename": "xen.txt",
+                "page": None,
+                "chunk_index": 1,
+                "content": "虚拟化技术允许多个虚拟机共享同一台物理服务器的硬件资源。",
+                "metadata": {"source": "xen.txt", "char_count": 24, "token_count": 10},
+            },
+            {
+                "chunk_id": "chunk_doc_a_0002",
+                "document_id": "doc_a",
+                "filename": "xen.txt",
+                "page": None,
+                "chunk_index": 2,
+                "content": "Kubernetes 用于容器编排，管理容器的调度、弹性伸缩与服务发现。",
+                "metadata": {"source": "xen.txt", "char_count": 28, "token_count": 11},
+            },
+            {
+                "chunk_id": "chunk_doc_b_0001",
+                "document_id": "doc_b",
+                "filename": "sdn.txt",
+                "page": 3,
+                "chunk_index": 1,
+                "content": "软件定义网络 SDN 将控制平面与数据平面分离，实现网络集中管理。",
+                "metadata": {"source": "sdn.txt", "char_count": 28, "token_count": 12},
+            },
+            {
+                "chunk_id": "chunk_doc_b_0002",
+                "document_id": "doc_b",
+                "filename": "sdn.txt",
+                "page": 4,
+                "chunk_index": 2,
+                "content": "网络功能虚拟化 NFV 通过通用服务器承载传统网络功能。",
+                "metadata": {"source": "sdn.txt", "char_count": 25, "token_count": 10},
+            },
+            {
+                "chunk_id": "chunk_doc_c_0001",
+                "document_id": "doc_c",
+                "filename": "faas.txt",
+                "page": 2,
+                "chunk_index": 1,
+                "content": "云计算的按需自助服务允许用户无需人工干预即可开通计算资源。",
+                "metadata": {"source": "faas.txt", "char_count": 27, "token_count": 12},
+            },
+        ]
+
+    def test_bm25_lexical_top_finds_exact_terms(self):
+        from rag.hybrid_store import BM25Index
+
+        index = BM25Index()
+        index.build(self._build_corpus())
+        top = index.top("软件定义网络 SDN 控制平面", top_k=3)
+        self.assertEqual(top[0]["chunk_id"], "chunk_doc_b_0001")
+
+    def test_reciprocal_rank_fusion_interleaves_rankings(self):
+        from rag.hybrid_store import reciprocal_rank_fusion
+
+        fused = reciprocal_rank_fusion(
+            ["b", "a", "c"],
+            ["a", "c", "b"],
+            top_k=3,
+        )
+        ids = [item[0] for item in fused]
+        self.assertEqual(len(ids), 3)
+        self.assertAlmostEqual(fused[0][1], (1 / 61) + (1 / 62), places=6)
+
+    def test_hybrid_retriever_returns_contract_shaped_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            index_dir = Path(tmp)
+            chunks = self._build_corpus()
+
+            store = FaissVectorStore(embedding_provider=EmbeddingProvider(mode="mock"))
+            store.build_index(chunks)
+            store.save(index_dir)
+
+            retriever = Retriever(index_dir=index_dir, embedding_provider=EmbeddingProvider(mode="mock"))
+            retriever.load()
+            retriever.set_bm25(load_or_build_bm25(index_dir))
+
+            results = retriever.retrieve("SDN 控制平面是什么？", top_k=3)
+            self.assertGreater(len(results), 0)
+            self.assertLessEqual(len(results), 3)
+            source = results[0]["source"]
+            self.assertEqual(set(source.keys()), {"filename", "page", "chunk_index"})
+            self.assertEqual(source["filename"], "sdn.txt")
+            self.assertEqual(source["page"], 3)
+
+    def test_citation_can_locate_source_chunk(self):
+        from scripts.rag_eval import locate_source
+
+        chunk = {"chunk_id": "chunk_doc_b_0001", "document_id": "doc_b"}
+        document = {
+            "document_id": "doc_b",
+            "chunks": [self._build_corpus()[2]],
+        }
+        chunk["source"] = {"filename": "sdn.txt", "page": 3, "chunk_index": 1}
+        self.assertTrue(locate_source(document, chunk))
+
+        chunk["source"] = {"filename": "sdn.txt", "page": 3, "chunk_index": 99}
+        self.assertFalse(locate_source(document, chunk))
+
+    def test_eval_metrics_compute_recall_and_mrr(self):
+        from scripts.rag_eval import evaluate_retrieval
+
+        questions = [
+            {"question_id": "q1", "relevant_chunk_ids": ["a"]},
+            {"question_id": "q2", "relevant_chunk_ids": ["b"]},
+        ]
+        answers = [
+            [{"chunk_id": "x1"}, {"chunk_id": "x2"}, {"chunk_id": "a"}],
+            [{"chunk_id": "b"}],
+        ]
+        metrics = evaluate_retrieval(questions, answers, k=5)
+        self.assertEqual(metrics["count"], 2)
+        self.assertEqual(metrics["recall_at_k"], 1.0)
+        self.assertEqual(metrics["mrr"], round((1 / 3 + 1) / 2, 4))
+
+    def test_rebuild_persists_bm25_index_file(self):
+        from rag.hybrid_store import BM25Index, _cached_bm25_path, save_bm25
+
+        with tempfile.TemporaryDirectory() as tmp:
+            index_dir = Path(tmp)
+            chunks = self._build_corpus()
+            store = FaissVectorStore(embedding_provider=EmbeddingProvider(mode="mock"))
+            store.build_index(chunks)
+            store.save(index_dir)
+
+            bm25 = BM25Index()
+            bm25.build(chunks)
+            save_bm25(bm25, index_dir)
+            self.assertTrue(_cached_bm25_path(index_dir).exists())
 
 
 if __name__ == "__main__":

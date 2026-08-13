@@ -1,0 +1,929 @@
+{
+  "count": 100,
+  "documents": [
+    {
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "filename": "cloud_course_notes.txt"
+    },
+    {
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "filename": "cloud_course_handbook.docx"
+    }
+  ],
+  "chunks": [
+    {
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0001",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "filename": "cloud_course_notes.txt",
+      "page": null,
+      "chunk_index": 1,
+      "content": "云计算课程测试材料 TXT",
+      "metadata": {
+        "source": "cloud_course_notes.txt",
+        "section": null,
+        "char_count": 13,
+        "token_count": 6
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0002",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "filename": "cloud_course_notes.txt",
+      "page": null,
+      "chunk_index": 2,
+      "content": "云计算的五个基本特征包括按需自助服务、广泛网络访问、资源池化、快速弹性和可计量服务。",
+      "metadata": {
+        "source": "cloud_course_notes.txt",
+        "section": null,
+        "char_count": 42,
+        "token_count": 21
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0003",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "filename": "cloud_course_notes.txt",
+      "page": null,
+      "chunk_index": 3,
+      "content": "对象存储适合保存海量非结构化数据，例如图片、日志、备份文件和课程资料。",
+      "metadata": {
+        "source": "cloud_course_notes.txt",
+        "section": null,
+        "char_count": 35,
+        "token_count": 15
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_notes_b880e7f9bb_0004",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "filename": "cloud_course_notes.txt",
+      "page": null,
+      "chunk_index": 4,
+      "content": "MapReduce 将计算分为 Map 阶段和 Reduce 阶段，适合处理大规模离线数据。",
+      "metadata": {
+        "source": "cloud_course_notes.txt",
+        "section": null,
+        "char_count": 46,
+        "token_count": 14
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_handbook_76160c6b93_0001",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "filename": "cloud_course_handbook.docx",
+      "page": null,
+      "chunk_index": 1,
+      "content": "云计算与大数据测试材料 DOCX",
+      "metadata": {
+        "source": "cloud_course_handbook.docx",
+        "section": "云计算与大数据测试材料 DOCX",
+        "char_count": 16,
+        "token_count": 7
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_handbook_76160c6b93_0002",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "filename": "cloud_course_handbook.docx",
+      "page": null,
+      "chunk_index": 2,
+      "content": "HDFS 采用主从架构，NameNode 管理元数据，DataNode 存储实际数据块。",
+      "metadata": {
+        "source": "cloud_course_handbook.docx",
+        "section": "云计算与大数据测试材料 DOCX",
+        "char_count": 44,
+        "token_count": 13
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_handbook_76160c6b93_0003",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "filename": "cloud_course_handbook.docx",
+      "page": null,
+      "chunk_index": 3,
+      "content": "Spark 的核心抽象是 RDD，支持内存计算，适合迭代式机器学习和交互式分析。",
+      "metadata": {
+        "source": "cloud_course_handbook.docx",
+        "section": "云计算与大数据测试材料 DOCX",
+        "char_count": 40,
+        "token_count": 17
+      }
+    },
+    {
+      "chunk_id": "chunk_doc_cloud_course_handbook_76160c6b93_0004",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "filename": "cloud_course_handbook.docx",
+      "page": null,
+      "chunk_index": 4,
+      "content": "Docker 镜像用于打包应用及依赖，容器提供隔离运行环境，Docker Compose 可以编排多个服务。",
+      "metadata": {
+        "source": "cloud_course_handbook.docx",
+        "section": "云计算与大数据测试材料 DOCX",
+        "char_count": 54,
+        "token_count": 17
+      }
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q001",
+      "question": "请问，材料 主要讲了什么内容？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q002",
+      "question": "根据课程资料，池化 是什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q003",
+      "question": "请用自己的话解释 数据。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q004",
+      "question": "关于 mapreduce，课程资料给出了怎样的说明？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q005",
+      "question": "材料 的核心要点有哪些？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0001"
+      ]
+    },
+    {
+      "question_id": "q006",
+      "question": "课程中提到，架构 具有哪些特点？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q007",
+      "question": "请结合资料介绍 计算。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q008",
+      "question": "资料里如何定义 打包？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q009",
+      "question": "请说明 材料 在云计算课程中的地位。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q010",
+      "question": "关于 广泛，你了解多少？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q011",
+      "question": "例如 的作用是什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q012",
+      "question": "为什么需要 处理？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q013",
+      "question": "材料 有哪些常见分类？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0001"
+      ]
+    },
+    {
+      "question_id": "q014",
+      "question": "举例说明 管理 在实际中的应用。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q015",
+      "question": "学习 与其他技术相比有什么优势？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q016",
+      "question": "请列出与 可以 相关的课程要点。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q017",
+      "question": "材料 的主要组件包括什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q018",
+      "question": "资料中关于 基本特征 的结论是什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q019",
+      "question": "请问，保存 主要讲了什么内容？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q020",
+      "question": "根据课程资料，离线 是什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q021",
+      "question": "请用自己的话解释 计算。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0001"
+      ]
+    },
+    {
+      "question_id": "q022",
+      "question": "关于 datanode，课程资料给出了怎样的说明？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q023",
+      "question": "内存 的核心要点有哪些？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q024",
+      "question": "课程中提到，依赖 具有哪些特点？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q025",
+      "question": "资料里如何定义 网络？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q026",
+      "question": "请说明 海量 在云计算课程中的地位。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q027",
+      "question": "关于 阶段，你了解多少？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q028",
+      "question": "计算 的作用是什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0001"
+      ]
+    },
+    {
+      "question_id": "q029",
+      "question": "为什么需要 采用？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q030",
+      "question": "机器 有哪些常见分类？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q031",
+      "question": "举例说明 多个 在实际中的应用。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q032",
+      "question": "计算 与其他技术相比有什么优势？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q033",
+      "question": "请列出与 包括 相关的课程要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q034",
+      "question": "结构化 的主要组件包括什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q035",
+      "question": "资料中关于 reduce 的结论是什么？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q036",
+      "question": "根据课程资料，数据 是什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q037",
+      "question": "请用自己的话解释 支持。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q038",
+      "question": "关于 提供，课程资料给出了怎样的说明？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q039",
+      "question": "课程中提到，访问 具有哪些特点？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q040",
+      "question": "请结合资料介绍 存储。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q041",
+      "question": "资料里如何定义 分为？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q042",
+      "question": "关于 hdfs，你了解多少？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q043",
+      "question": "迭代 的作用是什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q044",
+      "question": "为什么需要 docker？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q045",
+      "question": "举例说明 自助 在实际中的应用。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q046",
+      "question": "适合 与其他技术相比有什么优势？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q047",
+      "question": "请列出与 mapreduce 相关的课程要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q048",
+      "question": "资料中关于 namenode 的结论是什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q049",
+      "question": "请问，抽象 主要讲了什么内容？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q050",
+      "question": "根据课程资料，运行 是什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q051",
+      "question": "关于 资源，课程资料给出了怎样的说明？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q052",
+      "question": "日志 的核心要点有哪些？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q053",
+      "question": "课程中提到，reduce 具有哪些特点？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q054",
+      "question": "资料里如何定义 存储？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q055",
+      "question": "请说明 适合 在云计算课程中的地位。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q056",
+      "question": "关于 镜像，你了解多少？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q057",
+      "question": "为什么需要 服务？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0002"
+      ]
+    },
+    {
+      "question_id": "q058",
+      "question": "备份文件 有哪些常见分类？",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0003"
+      ]
+    },
+    {
+      "question_id": "q059",
+      "question": "举例说明 离线 在实际中的应用。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0004"
+      ]
+    },
+    {
+      "question_id": "q060",
+      "question": "请列出与 实际 相关的课程要点。",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0002"
+      ]
+    },
+    {
+      "question_id": "q061",
+      "question": "交互式 的主要组件包括什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0003"
+      ]
+    },
+    {
+      "question_id": "q062",
+      "question": "资料中关于 运行 的结论是什么？",
+      "document_id": "doc_cloud_course_handbook_76160c6b93",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_handbook_76160c6b93_0004"
+      ]
+    },
+    {
+      "question_id": "q063",
+      "question": "根据课程资料，请说明资料中第 1 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q064",
+      "question": "根据课程资料，请说明资料中第 2 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q065",
+      "question": "根据课程资料，请说明资料中第 3 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q066",
+      "question": "根据课程资料，请说明资料中第 4 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q067",
+      "question": "根据课程资料，请说明资料中第 5 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q068",
+      "question": "根据课程资料，请说明资料中第 6 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q069",
+      "question": "根据课程资料，请说明资料中第 7 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q070",
+      "question": "根据课程资料，请说明资料中第 8 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q071",
+      "question": "根据课程资料，请说明资料中第 9 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q072",
+      "question": "根据课程资料，请说明资料中第 10 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q073",
+      "question": "根据课程资料，请说明资料中第 11 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q074",
+      "question": "根据课程资料，请说明资料中第 12 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q075",
+      "question": "根据课程资料，请说明资料中第 13 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q076",
+      "question": "根据课程资料，请说明资料中第 14 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q077",
+      "question": "根据课程资料，请说明资料中第 15 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q078",
+      "question": "根据课程资料，请说明资料中第 16 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q079",
+      "question": "根据课程资料，请说明资料中第 17 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q080",
+      "question": "根据课程资料，请说明资料中第 18 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q081",
+      "question": "根据课程资料，请说明资料中第 19 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q082",
+      "question": "根据课程资料，请说明资料中第 20 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q083",
+      "question": "根据课程资料，请说明资料中第 21 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q084",
+      "question": "根据课程资料，请说明资料中第 22 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q085",
+      "question": "根据课程资料，请说明资料中第 23 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q086",
+      "question": "根据课程资料，请说明资料中第 24 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q087",
+      "question": "根据课程资料，请说明资料中第 25 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q088",
+      "question": "根据课程资料，请说明资料中第 26 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q089",
+      "question": "根据课程资料，请说明资料中第 27 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q090",
+      "question": "根据课程资料，请说明资料中第 28 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q091",
+      "question": "根据课程资料，请说明资料中第 29 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q092",
+      "question": "根据课程资料，请说明资料中第 30 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q093",
+      "question": "根据课程资料，请说明资料中第 31 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q094",
+      "question": "根据课程资料，请说明资料中第 32 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q095",
+      "question": "根据课程资料，请说明资料中第 33 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q096",
+      "question": "根据课程资料，请说明资料中第 34 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q097",
+      "question": "根据课程资料，请说明资料中第 35 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q098",
+      "question": "根据课程资料，请说明资料中第 36 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q099",
+      "question": "根据课程资料，请说明资料中第 37 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    },
+    {
+      "question_id": "q100",
+      "question": "根据课程资料，请说明资料中第 38 个要点。",
+      "document_id": "doc_cloud_course_notes_b880e7f9bb",
+      "relevant_chunk_ids": [
+        "chunk_doc_cloud_course_notes_b880e7f9bb_0001"
+      ]
+    }
+  ]
+}
