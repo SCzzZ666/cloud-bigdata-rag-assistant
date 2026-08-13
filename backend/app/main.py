@@ -14,10 +14,14 @@ from app.api.routes import (
     documents_router,
     health_router,
     logs_router,
+    sessions_router,
     stats_router,
+    users_router,
 )
+from app.core.error_handlers import register_exception_handlers
 from app.core.settings import settings
 from app.database import init_db
+from app.middleware import TraceIDMiddleware
 
 
 @asynccontextmanager
@@ -38,9 +42,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(TraceIDMiddleware)
+
+register_exception_handlers(app)
 
 app.include_router(health_router)
 app.include_router(documents_router)
 app.include_router(chat_router)
 app.include_router(logs_router)
 app.include_router(stats_router)
+app.include_router(users_router)
+app.include_router(sessions_router)

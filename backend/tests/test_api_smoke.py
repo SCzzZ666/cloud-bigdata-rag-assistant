@@ -1,5 +1,6 @@
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,8 @@ os.environ["LLM_PROVIDER"] = "mock"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from docx import Document as DocxDocument
 from reportlab.pdfgen import canvas
@@ -25,11 +28,30 @@ from sqlalchemy import select
 from app.core.settings import settings
 from app.database import Base, SessionLocal, engine, init_db
 from app.main import app
-from app.models import ChunkModel
+from app.models import (
+    ChunkModel,
+    MemoryItemModel,
+    SessionModel,
+    SessionSummaryModel,
+    UserModel,
+    UserProfileModel,
+)
+from app.models.base import BaseModel
+from app.repositories import (
+    MemoryItemRepository,
+    SessionRepository,
+    SessionSummaryRepository,
+    UserProfileRepository,
+    UserRepository,
+    new_id,
+)
+from app.repositories.document_repository import DocumentRepository
 import rag.embedding as embedding_module
 from rag.embedding import EmbeddingProvider
 from rag.qa_chain import generate_chat_answer
 from rag.retriever import Retriever
+
+MIGRATED_DB = _tmproot / "migrated.db"
 
 
 def tearDownModule():
@@ -65,6 +87,7 @@ def build_pdf_bytes() -> bytes:
 class ApiSmokeTest(unittest.TestCase):
     def setUp(self):
         Base.metadata.drop_all(bind=engine)
+        BaseModel.metadata.drop_all(bind=engine)
         init_db()
         shutil.rmtree(settings.vector_store_dir, ignore_errors=True)
         shutil.rmtree(settings.upload_dir, ignore_errors=True)
@@ -431,6 +454,267 @@ class ApiSmokeTest(unittest.TestCase):
 
         self.assertEqual(before["document_count"], 0)
         self.assertEqual(after["document_count"], 1)
+
+
+class RepositoryCrudTest(unittest.TestCase):
+    """Sprint 1: repository layer CRUD over users/sessions/profiles/memory."""
+
+    def setUp(self):
+        Base.metadata.drop_all(bind=engine)
+        BaseModel.metadata.drop_all(bind=engine)
+        init_db()
+
+    def test_user_repository_full_crud_flow(self):
+        repo = UserRepository()
+        username = "student_01"
+        self.assertFalse(repo.username_exists(username))
+
+        user = repo.create(
+            {
+                "id": new_id("usr"),
+                "username": username,
+                "display_name": "学生一",
+                "role": "student",
+                "email": "stu1@example.com",
+            }
+        )
+        self.assertTrue(repo.username_exists(username))
+        self.assertIsNotNone(repo.get(user.id))
+        self.assertEqual(repo.get_by_username(username).id, user.id)
+
+        updated = repo.update(user.id, {"display_name": "学生一号", "role": "teacher"})
+        self.assertEqual(updated.display_name, "学生一号")
+        self.assertEqual(updated.role, "teacher")
+
+        self.assertEqual(repo.count(), 1)
+        self.assertTrue(repo.exists(user.id))
+        self.assertTrue(repo.delete(user.id))
+        self.assertFalse(repo.exists(user.id))
+        self.assertFalse(repo.delete(user.id))
+
+    def test_duplicate_username_is_rejected_by_unique_constraint(self):
+        repo = UserRepository()
+        repo.create({"id": new_id("usr"), "username": "dup_user", "display_name": "Dup", "role": "student"})
+        with self.assertRaises(Exception):
+            repo.create({"id": new_id("usr"), "username": "dup_user", "display_name": "Dup2", "role": "student"})
+
+    def test_session_repository_lists_and_filters_by_user(self):
+        user_repo = UserRepository()
+        user = user_repo.create({"id": new_id("usr"), "username": "session_owner", "display_name": "Owner", "role": "student"})
+
+        session_repo = SessionRepository()
+        s1 = session_repo.create({"id": new_id("ses"), "user_id": user.id, "title": "第一次会话", "state": "active"})
+        s2 = session_repo.create({"id": new_id("ses"), "user_id": user.id, "title": "第二次会话", "state": "active"})
+
+        self.assertEqual(session_repo.count_by_user(user.id), 2)
+        self.assertEqual({s.id for s in session_repo.list_by_user(user.id)}, {s1.id, s2.id})
+
+        changed = session_repo.update(s1.id, {"state": "closed"})
+        self.assertEqual(changed.state, "closed")
+
+    def test_profile_and_memory_repositories(self):
+        user_repo = UserRepository()
+        user = user_repo.create({"id": new_id("usr"), "username": "memory_user", "display_name": "M", "role": "student"})
+
+        profile_repo = UserProfileRepository()
+        profile_repo.create(
+            {"id": new_id("prf"), "user_id": user.id, "preferences": {"style": "concise", "language": "zh"}}
+        )
+        fetched = profile_repo.get_by_user(user.id)
+        self.assertIsNotNone(fetched)
+        self.assertEqual(fetched.preferences["style"], "concise")
+
+        memory_repo = MemoryItemRepository()
+        memory_repo.create(
+            {
+                "id": new_id("mem"),
+                "user_id": user.id,
+                "item_type": "note",
+                "content": "喜欢思维导图",
+                "metadata": {"source": "chat"},
+            }
+        )
+        items = memory_repo.list_by_user(user.id, item_type="note")
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].content, "喜欢思维导图")
+
+    def test_session_summary_repository(self):
+        session_repo = SessionRepository()
+        session = session_repo.create({"id": new_id("ses"), "user_id": None, "title": "Summary 会话", "state": "active"})
+
+        summary_repo = SessionSummaryRepository()
+        summary_repo.create({"id": new_id("sum"), "session_id": session.id, "summary": "用户咨询了云计算课程", "token_count": 42})
+        summaries = summary_repo.list_by_session(session.id)
+        self.assertEqual(len(summaries), 1)
+        self.assertEqual(summaries[0].summary, "用户咨询了云计算课程")
+
+    def test_document_repository_reads_existing_table(self):
+        repo = DocumentRepository()
+        self.assertEqual(repo.count(), 0)
+        self.assertEqual(repo.list_all(), [])
+        self.assertEqual(repo.get_document_id_list(), [])
+
+
+class UserSessionApiTest(unittest.TestCase):
+    """Sprint 1: user/session CRUD APIs with the unified envelope."""
+
+    def setUp(self):
+        Base.metadata.drop_all(bind=engine)
+        BaseModel.metadata.drop_all(bind=engine)
+        init_db()
+        shutil.rmtree(settings.vector_store_dir, ignore_errors=True)
+        shutil.rmtree(settings.upload_dir, ignore_errors=True)
+        shutil.rmtree(settings.processed_dir, ignore_errors=True)
+
+    def test_user_crud_api_round_trip(self):
+        with TestClient(app) as client:
+            created = client.post(
+                "/users",
+                json={"username": "api_user", "display_name": "接口用户", "role": "student", "email": "api@example.com"},
+            )
+            created_payload = created.json()
+            self.assertTrue(created_payload["success"])
+            self.assertIsNone(created_payload["error_code"])
+            user_id = created_payload["data"]["id"]
+            self.assertTrue(user_id.startswith("usr_"))
+
+            fetched = client.get(f"/users/{user_id}").json()
+            self.assertTrue(fetched["success"])
+            self.assertEqual(fetched["data"]["username"], "api_user")
+
+            listed = client.get("/users").json()
+            self.assertTrue(listed["success"])
+            self.assertEqual(listed["data"]["total"], 1)
+            self.assertEqual(listed["data"]["items"][0]["username"], "api_user")
+
+            updated = client.patch(f"/users/{user_id}", json={"display_name": "新名字"}).json()
+            self.assertTrue(updated["success"])
+            self.assertEqual(updated["data"]["display_name"], "新名字")
+
+            deleted = client.delete(f"/users/{user_id}").json()
+            self.assertTrue(deleted["success"])
+            self.assertFalse(client.get(f"/users/{user_id}").json()["success"])
+
+    def test_duplicate_username_returns_unified_error_envelope(self):
+        with TestClient(app) as client:
+            payload = client.post("/users", json={"username": "dup_api", "role": "student"}).json()
+            self.assertTrue(payload["success"])
+            payload = client.post("/users", json={"username": "dup_api", "role": "student"}).json()
+            self.assertFalse(payload["success"])
+            self.assertEqual(payload["error_code"], "USERNAME_ALREADY_EXISTS")
+            assert_envelope(self, payload)
+
+    def test_delete_missing_user_returns_404_envelope(self):
+        with TestClient(app) as client:
+            response = client.delete("/users/usr_missing")
+        payload = response.json()
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(payload["success"])
+        self.assertEqual(payload["error_code"], "USER_NOT_FOUND")
+
+    def test_session_api_crud_and_user_filter(self):
+        with TestClient(app) as client:
+            user = client.post("/users", json={"username": "session_api", "role": "student"}).json()["data"]
+
+            created = client.post("/sessions", json={"user_id": user["id"], "title": "RAG 问答会话"}).json()
+            self.assertTrue(created["success"])
+            session_id = created["data"]["id"]
+            self.assertTrue(session_id.startswith("ses_"))
+            self.assertEqual(created["data"]["state"], "active")
+
+            listed = client.get(f"/sessions?user_id={user['id']}").json()
+            self.assertEqual(listed["data"]["total"], 1)
+
+            updated = client.patch(f"/sessions/{session_id}", json={"state": "closed"}).json()
+            self.assertEqual(updated["data"]["state"], "closed")
+
+            deleted = client.delete(f"/sessions/{session_id}").json()
+            self.assertTrue(deleted["success"])
+            self.assertFalse(client.get(f"/sessions/{session_id}").json()["success"])
+
+    def test_validation_error_returns_unified_envelope(self):
+        with TestClient(app) as client:
+            response = client.post("/users", json={"username": "x!"})
+        payload = response.json()
+        self.assertEqual(response.status_code, 422)
+        self.assertFalse(payload["success"])
+        self.assertEqual(payload["error_code"], "VALIDATION_ERROR")
+        assert_envelope(self, payload)
+
+    def test_trace_id_header_on_health(self):
+        with TestClient(app) as client:
+            response = client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.headers.get("X-Trace-ID"))
+        self.assertEqual(response.headers.get("X-Trace-ID", "").count("-"), 0)
+
+    def test_legacy_document_flow_still_works_alongside_new_tables(self):
+        with TestClient(app) as client:
+            upload = client.post("/upload", files={"file": ("s1.txt", b"hello sprint 1 document", "text/plain")}).json()
+            self.assertTrue(upload["success"])
+            self.assertEqual(upload["data"]["status"], "uploaded")
+
+            rebuild = client.post(f"/documents/{upload['data']['document_id']}/rebuild").json()
+            self.assertTrue(rebuild["success"])
+            self.assertGreater(rebuild["data"]["chunk_count"], 0)
+
+            stats = client.get("/stats").json()
+            self.assertTrue(stats["success"])
+            self.assertEqual(stats["data"]["document_count"], 1)
+
+
+class AlembicMigrationTest(unittest.TestCase):
+    """Sprint 1: Alembic migration upgrade/downgrade on a fresh SQLite file."""
+
+    def _config(self) -> Config:
+        config = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
+        config.set_main_option("script_location", str(Path(__file__).resolve().parents[2] / "migrations"))
+        return config
+
+    def _migrated_url(self) -> str:
+        return f"sqlite:///{MIGRATED_DB.as_posix()}"
+
+    def _upgrade(self) -> None:
+        os.environ["EDURAG_MIGRATION_DATABASE_URL"] = self._migrated_url()
+        command.upgrade(self._config(), "head")
+
+    def _downgrade_base(self) -> None:
+        os.environ["EDURAG_MIGRATION_DATABASE_URL"] = self._migrated_url()
+        try:
+            command.downgrade(self._config(), "base")
+        finally:
+            os.environ.pop("EDURAG_MIGRATION_DATABASE_URL", None)
+
+    def _table_names(self) -> set:
+        connection = sqlite3.connect(MIGRATED_DB)
+        names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        connection.close()
+        return names
+
+    def test_upgrade_head_and_downgrade_base_on_fresh_sqlite(self):
+        self._upgrade()
+        table_names = self._table_names()
+        for expected in ("users", "user_profiles", "sessions", "session_summaries", "memory_items", "alembic_version"):
+            self.assertIn(expected, table_names)
+
+        self._downgrade_base()
+        table_names = self._table_names()
+        for removed in ("users", "user_profiles", "sessions", "session_summaries", "memory_items"):
+            self.assertNotIn(removed, table_names)
+
+    def test_migrated_schema_columns_match_orm_metadata(self):
+        self._upgrade()
+        connection = sqlite3.connect(MIGRATED_DB)
+        migrated = {
+            table: {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+            for table in ("users", "user_profiles", "sessions", "session_summaries", "memory_items")
+        }
+        connection.close()
+
+        for model in (UserModel, UserProfileModel, SessionModel, SessionSummaryModel, MemoryItemModel):
+            table_name = model.__tablename__
+            orm_columns = {column.key for column in model.__table__.columns}
+            self.assertEqual(migrated[table_name], orm_columns, msg=f"columns differ for {table_name}")
 
 
 if __name__ == "__main__":

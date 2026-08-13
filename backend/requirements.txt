@@ -1,6 +1,7 @@
 fastapi
 uvicorn[standard]
 pydantic
+pydantic-settings
 sqlalchemy
 alembic
 python-multipart
@@ -12,3 +13,5 @@ python-docx
 numpy
 faiss-cpu
 sentence-transformers
+psycopg2-binary
+redis
