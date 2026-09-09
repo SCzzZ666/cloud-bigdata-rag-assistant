@@ -1,5 +1,5 @@
 from app.api.schemas.common import ApiResponse
-from app.api.schemas.documents import Chunk, Document
+from app.api.schemas.documents import Chunk, Document, Task
 from app.api.schemas.logs import QaLog
 from app.api.schemas.memory import (
     MemoryItemCreateRequest,
@@ -45,6 +45,7 @@ __all__ = [
     "SessionSummaryOut",
     "SessionUpdateRequest",
     "Stats",
+    "Task",
     "UserCreateRequest",
     "UserListOut",
     "UserOut",

@@ -22,3 +22,16 @@ class Chunk(BaseModel):
     content: str
     metadata: Dict[str, Optional[str]]
 
+
+class Task(BaseModel):
+    task_id: str
+    document_id: Optional[str] = None
+    task_type: str
+    status: str
+    current_step: str
+    progress: float
+    retry_count: int
+    result: Optional[str] = None
+    error: Optional[str] = None
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None

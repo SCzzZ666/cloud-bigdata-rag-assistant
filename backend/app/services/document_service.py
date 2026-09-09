@@ -188,64 +188,86 @@ def delete_document(document_id: str) -> bool:
     return True
 
 
-def rebuild_document(document_id: str) -> Optional[dict]:
+def process_document(document_id: str, on_progress=None) -> Optional[dict]:
+    """Run the full document pipeline synchronously, reporting progress.
+
+    ``on_progress(step: str, progress: float)`` is called before each stage so
+    callers (e.g. the async runner) can persist a ``tasks`` row. The document is
+    marked ``processed`` on success; on error the exception propagates.
+    """
+    def _progress(step: str, progress: float) -> None:
+        if on_progress is not None:
+            on_progress(step, progress)
+
     with SessionLocal() as db:
         document = db.get(DocumentModel, document_id)
         if document is None:
             return None
 
-    try:
-        raw_path = _find_raw_file(document)
-        loaded_document, raw_text, segments = load_document(raw_path, document_id=document_id)
-        loaded_document["filename"] = document.filename
-        chunks = split_text(
-            document=loaded_document,
-            raw_text=raw_text,
-            segments=segments,
-            chunk_size=DEFAULT_CHUNK_SIZE,
-            chunk_overlap=DEFAULT_CHUNK_OVERLAP,
-        )
-        validate_chunks(chunks)
+    _progress("PARSING", 10.0)
+    raw_path = _find_raw_file(document)
+    loaded_document, raw_text, segments = load_document(raw_path, document_id=document_id)
+    loaded_document["filename"] = document.filename
 
-        all_chunks = _load_all_chunk_dicts_except(document_id) + chunks
-        provider = EmbeddingProvider(
-            model_name=settings.rag_embedding_model_path,
-            mode=settings.rag_embedding_mode,
-        )
-        store = FaissVectorStore(embedding_provider=provider)
-        store.build_index(all_chunks)
-        store.save(settings.vector_store_dir)
-        _rebuild_bm25_from_chunks(all_chunks)
+    _progress("CHUNKING", 40.0)
+    chunks = split_text(
+        document=loaded_document,
+        raw_text=raw_text,
+        segments=segments,
+        chunk_size=DEFAULT_CHUNK_SIZE,
+        chunk_overlap=DEFAULT_CHUNK_OVERLAP,
+    )
+    validate_chunks(chunks)
 
-        with SessionLocal() as db:
-            document = db.get(DocumentModel, document_id)
-            if document is None:
-                return None
-            db.query(ChunkModel).filter(ChunkModel.document_id == document_id).delete()
-            now = _utc_now()
-            for chunk in chunks:
-                db.add(
-                    ChunkModel(
-                        chunk_id=chunk["chunk_id"],
-                        document_id=chunk["document_id"],
-                        filename=chunk["filename"],
-                        page=chunk.get("page"),
-                        chunk_index=chunk["chunk_index"],
-                        content=chunk["content"],
-                        metadata_json=json.dumps(chunk.get("metadata") or {}, ensure_ascii=False),
-                        created_at=now,
-                    )
+    all_chunks = _load_all_chunk_dicts_except(document_id) + chunks
+
+    _progress("EMBEDDING", 60.0)
+    provider = EmbeddingProvider(
+        model_name=settings.rag_embedding_model_path,
+        mode=settings.rag_embedding_mode,
+    )
+    store = FaissVectorStore(embedding_provider=provider)
+    store.build_index(all_chunks)
+
+    _progress("INDEXING", 85.0)
+    store.save(settings.vector_store_dir)
+    _rebuild_bm25_from_chunks(all_chunks)
+
+    with SessionLocal() as db:
+        document = db.get(DocumentModel, document_id)
+        if document is None:
+            return None
+        db.query(ChunkModel).filter(ChunkModel.document_id == document_id).delete()
+        now = _utc_now()
+        for chunk in chunks:
+            db.add(
+                ChunkModel(
+                    chunk_id=chunk["chunk_id"],
+                    document_id=chunk["document_id"],
+                    filename=chunk["filename"],
+                    page=chunk.get("page"),
+                    chunk_index=chunk["chunk_index"],
+                    content=chunk["content"],
+                    metadata_json=json.dumps(chunk.get("metadata") or {}, ensure_ascii=False),
+                    created_at=now,
                 )
-            document.status = "processed"
-            document.chunk_count = len(chunks)
-            db.commit()
-            db.refresh(document)
-            _save_processed_json(document, chunks)
-            return {
-                "document_id": document.document_id,
-                "chunk_count": document.chunk_count,
-                "status": document.status,
-            }
+            )
+        document.status = "processed"
+        document.chunk_count = len(chunks)
+        db.commit()
+        db.refresh(document)
+        _save_processed_json(document, chunks)
+        return {
+            "document_id": document.document_id,
+            "chunk_count": document.chunk_count,
+            "status": document.status,
+        }
+
+
+def rebuild_document(document_id: str) -> Optional[dict]:
+    """Synchronous rebuild (kept for backward compatibility and existing tests)."""
+    try:
+        return process_document(document_id)
     except Exception:
         with SessionLocal() as db:
             document = db.get(DocumentModel, document_id)
@@ -253,3 +275,10 @@ def rebuild_document(document_id: str) -> Optional[dict]:
                 document.status = "failed"
                 db.commit()
         raise
+
+
+def enqueue_document_processing(document_id: str) -> dict:
+    """Create an async task for the document and run it on the background worker."""
+    from app.tasks.runner import enqueue_document_processing as _enqueue
+
+    return _enqueue(document_id)

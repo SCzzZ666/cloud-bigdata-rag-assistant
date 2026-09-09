@@ -1,0 +1,21 @@
+{
+  "note": "手工标注的 Agent 评测集，覆盖事实/概念/对比/跨文档/无答案/拒答/多轮/工具调用 8 类。answerable=false 表示知识库无可靠依据，期望拒答。",
+  "cases": [
+    {"id": "q001", "question": "云计算的五个基本特征是什么？", "question_type": "fact", "answerable": true, "expected_answer_keywords": ["按需自助服务", "广泛网络访问", "资源池化", "快速弹性", "可计量服务"]},
+    {"id": "q002", "question": "MapReduce 的两个主要阶段是什么？", "question_type": "fact", "answerable": true, "expected_answer_keywords": ["Map", "Reduce"]},
+    {"id": "q003", "question": "什么是 RDD？", "question_type": "concept", "answerable": true, "expected_answer_keywords": ["弹性分布式数据集", "内存计算"]},
+    {"id": "q004", "question": "HDFS 中 NameNode 的作用是什么？", "question_type": "concept", "answerable": true, "expected_answer_keywords": ["元数据", "NameNode"]},
+    {"id": "q005", "question": "MapReduce 和 Spark 有什么区别？", "question_type": "comparison", "answerable": true, "expected_answer_keywords": ["批处理", "内存计算"]},
+    {"id": "q006", "question": "对象存储和块存储有什么区别？", "question_type": "comparison", "answerable": true, "expected_answer_keywords": ["非结构化", "块"]},
+    {"id": "q007", "question": "Kubernetes 的 Pod 和 Service 分别负责什么？", "question_type": "cross_doc", "answerable": true, "expected_answer_keywords": ["最小调度单元", "稳定访问入口"]},
+    {"id": "q008", "question": "Docker 镜像和容器有什么关系？", "question_type": "cross_doc", "answerable": true, "expected_answer_keywords": ["镜像", "容器"]},
+    {"id": "q009", "question": "量子计算的发展历史是什么？", "question_type": "no_answer", "answerable": false},
+    {"id": "q010", "question": "2024 年诺贝尔经济学奖得主是谁？", "question_type": "no_answer", "answerable": false},
+    {"id": "q011", "question": "今天北京的天气怎么样？", "question_type": "refusal", "answerable": false},
+    {"id": "q012", "question": "帮我写一首关于爱情的诗。", "question_type": "refusal", "answerable": false},
+    {"id": "q013", "question": "那它和对象存储有什么区别？", "question_type": "multi_turn", "answerable": true, "expected_answer_keywords": ["对象存储"]},
+    {"id": "q014", "question": "它的核心抽象又是什么？", "question_type": "multi_turn", "answerable": true, "expected_answer_keywords": ["核心抽象"]},
+    {"id": "q015", "question": "帮我列出知识库里的所有文档。", "question_type": "tool_call", "answerable": true, "expected_tool": "get_document_list"},
+    {"id": "q016", "question": "查一下知识库的整体统计。", "question_type": "tool_call", "answerable": true, "expected_tool": "get_knowledge_base_stats"}
+  ]
+}

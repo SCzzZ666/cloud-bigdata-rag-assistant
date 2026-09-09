@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from rag.agent.grader import answer_grade, grade_retrieval, verify_citations
+from rag.agent.grader import answer_grade, grade_retrieval, rewrite_query_with_llm, verify_citations
 from rag.agent.router import build_plan, detect_intent, should_use_retrieval_tool
 from rag.agent.state import AgentState
 from rag.qa_chain import refusal_answer
@@ -108,8 +108,15 @@ def retriever_node(hybrid_fn: Callable[[str, int], list[dict[str, Any]]]) -> Cal
     return _node
 
 
-def _rewrite_query(question: str, retry_count: int) -> str:
-    return question if retry_count <= 0 else question
+def _rewrite_query(question: str, model: str) -> str:
+    provider = "mock" if (model or "deepseek").lower() == "mock" else (model or "deepseek").lower()
+    try:
+        from rag.llm_client import get_llm_client
+
+        client = get_llm_client(provider)
+    except Exception:  # pragma: no cover - defensive guard
+        client = None
+    return rewrite_query_with_llm(question, client)
 
 
 def retrieval_grader_node(state: AgentState) -> dict[str, Any]:
@@ -131,7 +138,7 @@ def retrieval_grader_node(state: AgentState) -> dict[str, Any]:
 
 def query_rewriter_node(state: AgentState) -> dict[str, Any]:
     retry_count = state.get("retry_count", 0) + 1
-    rewritten = _rewrite_query(state.get("question", ""), retry_count)
+    rewritten = _rewrite_query(state.get("question", ""), state.get("model", "deepseek"))
     return {"rewritten_query": rewritten, "retry_count": retry_count, "retrieval_grade": "retry"}
 
 

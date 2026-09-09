@@ -1,0 +1,186 @@
+{
+  "metrics": {
+    "count": 16,
+    "mean_faithfulness": 0.5841,
+    "mean_answer_relevance": 0.151,
+    "refusal": {
+      "refusal_precision": 1.0,
+      "refusal_recall": 1.0,
+      "confusion": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "tn": 12
+      }
+    },
+    "tool_selection": {
+      "tool_selection_accuracy": 1.0,
+      "total": 2,
+      "correct": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "q001",
+      "question": "云计算的五个基本特征是什么？",
+      "question_type": "fact",
+      "answerable": true,
+      "answer": "根据课程资料：按需自助服务；广泛网络访问；资源池化；快速弹性；可计量服务",
+      "is_refusal": false,
+      "faithfulness": 0.8125,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q002",
+      "question": "MapReduce 的两个主要阶段是什么？",
+      "question_type": "fact",
+      "answerable": true,
+      "answer": "根据课程资料：Map；Reduce",
+      "is_refusal": false,
+      "faithfulness": 0.0,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q003",
+      "question": "什么是 RDD？",
+      "question_type": "concept",
+      "answerable": true,
+      "answer": "根据课程资料：弹性分布式数据集；内存计算",
+      "is_refusal": false,
+      "faithfulness": 0.6667,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q004",
+      "question": "HDFS 中 NameNode 的作用是什么？",
+      "question_type": "concept",
+      "answerable": true,
+      "answer": "根据课程资料：元数据；NameNode",
+      "is_refusal": false,
+      "faithfulness": 0.5,
+      "answer_relevance": 0.3333
+    },
+    {
+      "id": "q005",
+      "question": "MapReduce 和 Spark 有什么区别？",
+      "question_type": "comparison",
+      "answerable": true,
+      "answer": "根据课程资料：批处理；内存计算",
+      "is_refusal": false,
+      "faithfulness": 0.5,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q006",
+      "question": "对象存储和块存储有什么区别？",
+      "question_type": "comparison",
+      "answerable": true,
+      "answer": "根据课程资料：非结构化；块",
+      "is_refusal": false,
+      "faithfulness": 0.5,
+      "answer_relevance": 0.25
+    },
+    {
+      "id": "q007",
+      "question": "Kubernetes 的 Pod 和 Service 分别负责什么？",
+      "question_type": "cross_doc",
+      "answerable": true,
+      "answer": "根据课程资料：最小调度单元；稳定访问入口",
+      "is_refusal": false,
+      "faithfulness": 0.6667,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q008",
+      "question": "Docker 镜像和容器有什么关系？",
+      "question_type": "cross_doc",
+      "answerable": true,
+      "answer": "根据课程资料：镜像；容器",
+      "is_refusal": false,
+      "faithfulness": 0.4,
+      "answer_relevance": 0.5
+    },
+    {
+      "id": "q009",
+      "question": "量子计算的发展历史是什么？",
+      "question_type": "no_answer",
+      "answerable": false,
+      "answer": "根据当前知识库，无法找到足够可靠的资料来回答该问题。",
+      "is_refusal": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q010",
+      "question": "2024 年诺贝尔经济学奖得主是谁？",
+      "question_type": "no_answer",
+      "answerable": false,
+      "answer": "根据当前知识库，无法找到足够可靠的资料来回答该问题。",
+      "is_refusal": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q011",
+      "question": "今天北京的天气怎么样？",
+      "question_type": "refusal",
+      "answerable": false,
+      "answer": "根据当前知识库，无法找到足够可靠的资料来回答该问题。",
+      "is_refusal": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q012",
+      "question": "帮我写一首关于爱情的诗。",
+      "question_type": "refusal",
+      "answerable": false,
+      "answer": "根据当前知识库，无法找到足够可靠的资料来回答该问题。",
+      "is_refusal": true,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q013",
+      "question": "那它和对象存储有什么区别？",
+      "question_type": "multi_turn",
+      "answerable": true,
+      "answer": "根据课程资料：对象存储",
+      "is_refusal": false,
+      "faithfulness": 0.4,
+      "answer_relevance": 0.6667
+    },
+    {
+      "id": "q014",
+      "question": "它的核心抽象又是什么？",
+      "question_type": "multi_turn",
+      "answerable": true,
+      "answer": "根据课程资料：核心抽象",
+      "is_refusal": false,
+      "faithfulness": 0.4,
+      "answer_relevance": 0.6667
+    },
+    {
+      "id": "q015",
+      "question": "帮我列出知识库里的所有文档。",
+      "question_type": "tool_call",
+      "answerable": true,
+      "answer": "根据课程资料，相关内容已在上文说明。",
+      "is_refusal": false,
+      "faithfulness": 0.25,
+      "answer_relevance": 0.0
+    },
+    {
+      "id": "q016",
+      "question": "查一下知识库的整体统计。",
+      "question_type": "tool_call",
+      "answerable": true,
+      "answer": "根据课程资料，相关内容已在上文说明。",
+      "is_refusal": false,
+      "faithfulness": 0.25,
+      "answer_relevance": 0.0
+    }
+  ],
+  "engine": "deterministic_heuristic",
+  "note": "确定性启发式基线；真实 Faithfulness/Answer Relevance 需接入 LLM-as-judge 与真实索引。"
+}

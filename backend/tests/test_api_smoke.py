@@ -41,7 +41,6 @@ from rag.retriever import Retriever
 
 def tearDownModule():
     engine.dispose()
-    _tmpdir.cleanup()
 
 
 def assert_envelope(test_case, payload):

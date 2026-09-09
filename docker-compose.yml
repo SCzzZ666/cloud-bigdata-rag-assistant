@@ -6,7 +6,8 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: sqlite:////app/data/edurag.db
+      DATABASE_URL: postgresql+psycopg2://edurag:edurag@postgres:5432/edurag
+      REDIS_URL: redis://redis:6379/0
       UPLOAD_DIR: /app/uploads/raw
       UPLOAD_PROCESSED_DIR: /app/uploads/processed
       PROCESSED_DIR: /app/uploads/processed
@@ -24,6 +25,30 @@ services:
       - ./models:/app/models:ro
     expose:
       - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: edurag
+      POSTGRES_PASSWORD: edurag
+      POSTGRES_DB: edurag
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edurag -d edurag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
 
   frontend-build:
     build:
@@ -51,3 +76,5 @@ services:
 
 volumes:
   frontend_dist:
+  postgres_data:
+  redis_data:

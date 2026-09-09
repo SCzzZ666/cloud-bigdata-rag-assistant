@@ -48,13 +48,34 @@ def grade_retrieval(question: str, results: list[dict[str, Any]]) -> str:
     return "irrelevant"
 
 
+REWRITE_SYSTEM_PROMPT = (
+    "你是检索查询改写助手。请把用户问题改写成一个更适合在课程知识库中做关键词检索的查询，"
+    "保留核心概念、专有名词与技术术语，去掉口语化与寒暄。只输出改写后的查询文本，不要解释。"
+)
+
+
 def rewrite_query(question: str, attempts: int) -> str:
-    """Produce a rewritten query for the next retrieval round."""
-    if attempts == 0:
-        return question.strip()
-    if attempts == 1:
-        return question.strip()
-    return question.strip()
+    """Deterministic fallback rewrite: collapse whitespace, keep the question intact."""
+    return " ".join((question or "").split())
+
+
+def rewrite_query_with_llm(question: str, client: Any) -> str:
+    """Rewrite the query via an LLM when a real client is available; else degrade."""
+    if client is None or getattr(client, "mode", "mock") != "real":
+        return rewrite_query(question, 1)
+    try:
+        rewritten = client.chat(
+            messages=[
+                {"role": "system", "content": REWRITE_SYSTEM_PROMPT},
+                {"role": "user", "content": (question or "").strip()},
+            ],
+            temperature=0.2,
+            max_tokens=256,
+        )
+        rewritten = str(rewritten or "").strip()
+        return rewritten or rewrite_query(question, 1)
+    except Exception:
+        return rewrite_query(question, 1)
 
 
 def answer_grade(answer: str, sources: list[dict[str, Any]]) -> dict[str, Any]:

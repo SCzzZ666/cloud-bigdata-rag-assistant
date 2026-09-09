@@ -87,6 +87,19 @@ OK
 - `get_task_status` 为 Sprint 5 占位实现。
 - `agent-query` 已支持 `memory_context`，但真正把 Tool Registry 交给 LLM 做函数调用编排仍可继续增强（后续 Sprint）。
 
+## Sprint 4 增补：真 Function Calling + Query Rewrite + Agent 评测
+
+Date: 2026-09-05
+
+在原 Sprint 4（关键词工具选择）基础上补上「真·函数调用」闭环与评测体系：
+
+- `rag/llm_client.py`：三个客户端新增 `chat_with_tools()`（DeepSeek 走 OpenAI 兼容、Qwen 走 DashScope、Mock 确定性），抽出 `parse_openai_completion` / `parse_dashscope_completion` 便于离线单测。
+- `rag/agent/function_calling.py`（新增）：`build_tool_schemas()` + `run_tool_calling_loop()`，把 Registry schema 交给 LLM 自主决策，执行工具后回填结果，受 `agent_max_tool_calls` 限制；`search_course_knowledge` 结果自动映射为 sources。
+- `backend/app/services/agent_service.py`：新增 `run_function_calling_query()`；`run_agent_query()` 检测到真实 API Key 时自动走函数调用路径，否则回退确定性 LangGraph。
+- `rag/agent/grader.py` + `rag/agent/nodes.py`：`rewrite_query_with_llm()` 真实改写查询，mock 环境降级为原问题，避免空重试。
+- `docs/evaluation/agent_eval_cases.json` + `scripts/agent_eval.py`：Agent 层指标（Faithfulness / Answer Relevance / 拒答 Precision·Recall / 工具选择准确率）确定性基线，可离线复现。
+- 测试：新增 `test_function_calling.py`、`test_agent_eval.py`、`test_query_rewrite.py`，共 14 个用例全部通过。
+
 ## Blocker
 
 无。

@@ -3,9 +3,11 @@ from pathlib import Path
 from fastapi import APIRouter, File, UploadFile
 
 from app.api.schemas import ApiResponse
+from app.repositories.task_repository import TaskRepository, task_to_dict
 from app.services.document_service import (
     create_uploaded_document,
     delete_document,
+    enqueue_document_processing,
     list_documents,
     rebuild_document,
 )
@@ -61,3 +63,21 @@ def rebuild_document_index(document_id: str):
     if rebuilt is None:
         return failure_response("Document not found.", "DOCUMENT_NOT_FOUND")
     return success_response(rebuilt)
+
+
+@router.post("/documents/{document_id}/process", response_model=ApiResponse)
+def process_document_async(document_id: str):
+    """Enqueue async document processing and return a task id for polling."""
+    try:
+        task = enqueue_document_processing(document_id)
+    except Exception as exc:
+        return failure_response(f"Document processing enqueue failed: {exc.__class__.__name__}", "DOCUMENT_PROCESSING_FAILED")
+    return success_response(task)
+
+
+@router.get("/tasks/{task_id}", response_model=ApiResponse)
+def get_task_status(task_id: str):
+    task = TaskRepository().get_task(task_id)
+    if task is None:
+        return failure_response("Task not found.", "TASK_NOT_FOUND")
+    return success_response(task_to_dict(task))

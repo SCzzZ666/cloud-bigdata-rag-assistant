@@ -7,6 +7,7 @@ from app.repositories.profile_repository import (
     UserProfileRepository,
 )
 from app.repositories.session_repository import SessionRepository
+from app.repositories.task_repository import TaskRepository
 from app.repositories.tool_log_repository import ToolCallLogRepository
 from app.repositories.user_repository import UserRepository
 
@@ -17,6 +18,7 @@ __all__ = [
     "MessageRepository",
     "SessionRepository",
     "SessionSummaryRepository",
+    "TaskRepository",
     "ToolCallLogRepository",
     "UserProfileRepository",
     "UserRepository",
